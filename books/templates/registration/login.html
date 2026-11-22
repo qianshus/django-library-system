@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}登录 - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="icon-circle bg-primary text-white mx-auto mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                    </div>
+                    <h3 class="fw-bold">用户登录</h3>
+                    <p class="text-muted">欢迎回来，请登录您的账户</p>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-person me-1"></i>用户名</label>
+                        <input type="text" name="username" class="form-control form-control-lg" placeholder="请输入用户名" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold"><i class="bi bi-lock me-1"></i>密码</label>
+                        <input type="password" name="password" class="form-control form-control-lg" placeholder="请输入密码" required>
+                    </div>
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                        </button>
+                    </div>
+                </form>
+                <hr>
+                <p class="text-center mb-0">
+                    还没有账户？<a href="{% url 'register' %}" class="text-primary fw-semibold">立即注册</a>
+                </p>
+                <div class="mt-3 p-3 bg-light rounded small text-muted">
+                    <p class="mb-1 fw-semibold">测试账号：</p>
+                    <p class="mb-0">管理员：admin / admin123<br>普通用户：testuser / test123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

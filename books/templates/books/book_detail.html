@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'book_list' %}">图书库</a></li>
+        <li class="breadcrumb-item active">{{ book.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- 图书信息 -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5 bg-light">
+                <i class="bi bi-book" style="font-size: 5rem; color: #6f42c1;"></i>
+                <h4 class="fw-bold mt-3">{{ book.title }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h2 class="fw-bold mb-0">{{ book.title }}</h2>
+                    <span class="badge {% if book.status == 'available' %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                        {{ book.get_status_display }}
+                    </span>
+                </div>
+                <p class="text-muted fs-5 mb-3">
+                    <i class="bi bi-person me-2"></i>{{ book.author }}
+                </p>
+                <hr>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <p class="mb-2"><strong><i class="bi bi-upc me-2 text-muted"></i>ISBN：</strong>{{ book.isbn }}</p>
+                        <p class="mb-2"><strong><i class="bi bi-building me-2 text-muted"></i>出版社：</strong>{{ book.publisher|default:"-" }}</p>
+                        <p class="mb-2"><strong><i class="bi bi-calendar me-2 text-muted"></i>出版日期：</strong>{{ book.publish_date|date:"Y年m月d日"|default:"-" }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-2"><strong><i class="bi bi-tag me-2 text-muted"></i>分类：</strong>{{ book.category.name|default:"未分类" }}</p>
+                        <p class="mb-2"><strong><i class="bi bi-collection me-2 text-muted"></i>库存：</strong>{{ book.available_copies }} / {{ book.total_copies }} 册</p>
+                        {% if book.price > 0 %}
+                        <p class="mb-2"><strong><i class="bi bi-currency-yen me-2 text-muted"></i>定价：</strong><span class="text-primary fw-bold fs-5">¥{{ book.price }}</span></p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if book.description %}
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-2"><i class="bi bi-file-text me-2"></i>图书简介</h5>
+                    <p class="text-muted lh-lg">{{ book.description }}</p>
+                </div>
+                {% endif %}
+
+                <!-- 操作按钮 -->
+                <div class="d-flex gap-2">
+                    <a href="{% url 'book_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>返回列表
+                    </a>
+                    {% if user.is_authenticated %}
+                        {% if book.status == 'available' and not has_borrowed %}
+                        <button type="button" class="btn btn-primary btn-lg flex-grow-1" data-bs-toggle="modal" data-bs-target="#borrowModal">
+                            <i class="bi bi-bookmark-plus me-2"></i>立即借阅
+                        </button>
+                        {% elif has_borrowed %}
+                        <button class="btn btn-warning btn-lg flex-grow-1" disabled>
+                            <i class="bi bi-exclamation-circle me-2"></i>您已借阅此书
+                        </button>
+                        {% else %}
+                        <button class="btn btn-secondary btn-lg flex-grow-1" disabled>
+                            <i class="bi bi-x-circle me-2"></i>暂无库存
+                        </button>
+                        {% endif %}
+                        {% if user.is_staff %}
+                        <a href="{% url 'book_edit' book.pk %}" class="btn btn-outline-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'book_delete' book.pk %}" class="btn btn-outline-danger" onclick="return confirm('确定删除此书？')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <a href="{% url 'login' %}?next={% url 'book_detail' book.pk %}" class="btn btn-primary btn-lg flex-grow-1">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>登录后借阅
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 借阅历史 -->
+{% if borrow_history %}
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i>近期借阅记录</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>借阅人</th>
+                    <th>借阅日期</th>
+                    <th>应还日期</th>
+                    <th>归还日期</th>
+                    <th>状态</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for record in borrow_history %}
+                <tr>
+                    <td>{{ record.user.username }}</td>
+                    <td>{{ record.borrow_date|date:"Y-m-d" }}</td>
+                    <td>{{ record.due_date|date:"Y-m-d" }}</td>
+                    <td>{{ record.return_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>
+                        {% if record.status == 'returned' %}
+                        <span class="badge bg-success">已归还</span>
+                        {% elif record.is_overdue %}
+                        <span class="badge bg-danger">已逾期</span>
+                        {% else %}
+                        <span class="badge bg-primary">借阅中</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- 借阅确认弹窗 -->
+{% if user.is_authenticated and book.status == 'available' and not has_borrowed %}
+<div class="modal fade" id="borrowModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'borrow_book' book.pk %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-bookmark-plus me-2 text-primary"></i>借阅图书</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>您正在借阅：<strong>《{{ book.title }}》</strong>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ borrow_form.due_date.label }}</label>
+                        {{ borrow_form.due_date }}
+                        <div class="form-text">借阅期限最长30天，请按时归还</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>确认借阅
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

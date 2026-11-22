@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}分类管理 - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="bi bi-tags me-2 text-primary"></i>分类管理</h2>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+        <i class="bi bi-plus-circle me-2"></i>添加分类
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>分类名称</th>
+                    <th>描述</th>
+                    <th>图书数量</th>
+                    <th>创建时间</th>
+                    <th width="100">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td>{{ category.id }}</td>
+                    <td><span class="badge bg-primary fs-6">{{ category.name }}</span></td>
+                    <td class="text-muted">{{ category.description|default:"-" }}</td>
+                    <td><span class="badge bg-info">{{ category.books.count }}</span></td>
+                    <td class="text-muted small">{{ category.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'book_list' %}?category={{ category.id }}" class="btn btn-sm btn-outline-primary me-1" title="查看图书">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{% url 'category_delete' category.pk %}" class="btn btn-sm btn-outline-danger" 
+                           onclick="return confirm('确定删除分类\"{{ category.name }}\"？删除后该分类下的图书将变为无分类。')" title="删除">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">暂无分类，点击右上角添加</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 添加分类弹窗 -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'category_add' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2 text-primary"></i>添加分类</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">分类名称 <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" required placeholder="请输入分类名称">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label fw-semibold">分类描述</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="请输入分类描述（可选）"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>添加
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

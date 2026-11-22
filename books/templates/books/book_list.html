@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}图书库 - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="bi bi-bookshelf me-2 text-primary"></i>图书库</h2>
+    {% if user.is_staff %}
+    <a href="{% url 'book_add' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>添加图书
+    </a>
+    {% endif %}
+</div>
+
+<!-- 搜索筛选 -->
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">关键词搜索</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="keyword" class="form-control" placeholder="搜索书名、作者、ISBN" value="{{ keyword }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">分类</label>
+                <select name="category" class="form-select">
+                    <option value="">全部分类</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">状态</label>
+                <select name="status" class="form-select">
+                    <option value="">全部状态</option>
+                    <option value="available" {% if selected_status == 'available' %}selected{% endif %}>可借阅</option>
+                    <option value="borrowed" {% if selected_status == 'borrowed' %}selected{% endif %}>已借出</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>筛选
+                </button>
+                <a href="{% url 'book_list' %}" class="btn btn-outline-secondary" title="重置">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 图书列表 -->
+{% if books %}
+<div class="row g-4">
+    {% for book in books %}
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="card h-100 border-0 shadow-sm book-hover">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge {% if book.status == 'available' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ book.get_status_display }}
+                                    </span>
+                    {% if book.category %}
+                    <span class="badge bg-light text-dark">{{ book.category.name }}</span>
+                    {% endif %}
+                </div>
+                <h5 class="card-title fw-bold mb-1 text-truncate" title="{{ book.title }}">{{ book.title }}</h5>
+                <p class="text-muted small mb-1"><i class="bi bi-person me-1"></i>{{ book.author }}</p>
+                <p class="text-muted small mb-1"><i class="bi bi-building me-1"></i>{{ book.publisher|default:"-" }}</p>
+                {% if book.price > 0 %}
+                <p class="text-primary fw-bold mb-2">¥{{ book.price }}</p>
+                {% endif %}
+                <p class="small text-muted mb-0">
+                    <i class="bi bi-collection me-1"></i>库存: {{ book.available_copies }}/{{ book.total_copies }}
+                </p>
+            </div>
+            <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3 d-flex gap-2">
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-outline-primary btn-sm flex-grow-1">详情</a>
+                {% if user.is_authenticated and book.status == 'available' %}
+                <form method="post" action="{% url 'borrow_book' book.pk %}" class="flex-grow-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="due_date" value="{{ book.get_status_display }}">
+                    <button type="submit" class="btn btn-primary btn-sm w-100" onclick="return confirm('确认借阅《{{ book.title }}》？')">
+                        借阅
+                    </button>
+                </form>
+                {% elif user.is_staff %}
+                <div class="btn-group btn-group-sm">
+                    <a href="{% url 'book_edit' book.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'book_delete' book.pk %}" class="btn btn-outline-danger" onclick="return confirm('确定删除此书？')"><i class="bi bi-trash"></i></a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- 分页 -->
+{% if is_paginated %}
+<nav class="mt-5">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1{% if keyword %}&keyword={{ keyword }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">首页</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">上一页</a>
+        </li>
+        {% endif %}
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">下一页</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">末页</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-search" style="font-size: 4rem; color: #dee2e6;"></i>
+    <h4 class="mt-3 text-muted">未找到相关图书</h4>
+    <p class="text-muted">尝试换个关键词或清除筛选条件</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}编辑图书{% else %}添加图书{% endif %} - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'book_list' %}">图书库</a></li>
+        <li class="breadcrumb-item active">{% if form.instance.pk %}编辑图书{% else %}添加图书{% endif %}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0 fw-bold">
+                    <i class="bi bi-{% if form.instance.pk %}pencil-square{% else %}plus-circle{% endif %} me-2 text-primary"></i>
+                    {% if form.instance.pk %}编辑图书信息{% else %}添加新图书{% endif %}
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>请检查以下错误：
+                        <ul class="mb-0 mt-1">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}<li>{{ field }}: {{ error }}</li>{% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">{{ form.title.label }} <span class="text-danger">*</span></label>
+                            {{ form.title }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.isbn.label }} <span class="text-danger">*</span></label>
+                            {{ form.isbn }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.author.label }} <span class="text-danger">*</span></label>
+                            {{ form.author }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.publisher.label }}</label>
+                            {{ form.publisher }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.publish_date.label }}</label>
+                            {{ form.publish_date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.category.label }}</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.total_copies.label }} <span class="text-danger">*</span></label>
+                            {{ form.total_copies }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.price.label }}</label>
+                            {{ form.price }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">{{ form.description.label }}</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% url 'book_list' %}" class="btn btn-outline-secondary">取消</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-circle me-2"></i>{% if form.instance.pk %}保存修改{% else %}添加图书{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

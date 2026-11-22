@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}我的借阅 - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-journal-text me-2 text-primary"></i>我的借阅</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body text-center">
+                <h3 class="fw-bold mb-1">{{ borrowing_count }}</h3>
+                <p class="mb-0">借阅中</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body text-center">
+                <h3 class="fw-bold mb-1">{{ returned_count }}</h3>
+                <p class="mb-0">已归还</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-info text-white">
+            <div class="card-body text-center">
+                <h3 class="fw-bold mb-1">{{ borrowing_count|add:returned_count }}</h3>
+                <p class="mb-0">累计借阅</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 筛选 -->
+<div class="mb-3">
+    <div class="btn-group">
+        <a href="{% url 'my_borrows' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">全部</a>
+        <a href="?status=borrowing" class="btn btn-sm {% if status_filter == 'borrowing' %}btn-primary{% else %}btn-outline-primary{% endif %}">借阅中</a>
+        <a href="?status=returned" class="btn btn-sm {% if status_filter == 'returned' %}btn-primary{% else %}btn-outline-primary{% endif %}">已归还</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>图书</th>
+                    <th>作者</th>
+                    <th>借阅日期</th>
+                    <th>应还日期</th>
+                    <th>借阅天数</th>
+                    <th>状态</th>
+                    <th width="100">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for borrow in borrows %}
+                <tr class="{% if borrow.status == 'overdue' %}table-danger{% endif %}">
+                    <td>
+                        <a href="{% url 'book_detail' borrow.book.pk %}" class="text-decoration-none fw-bold">
+                            {{ borrow.book.title }}
+                        </a>
+                    </td>
+                    <td class="text-muted">{{ borrow.book.author }}</td>
+                    <td>{{ borrow.borrow_date|date:"Y-m-d" }}</td>
+                    <td>
+                        {{ borrow.due_date|date:"Y-m-d" }}
+                        {% if borrow.is_overdue %}
+                        <br><small class="text-danger"><i class="bi bi-exclamation-circle"></i> 已逾期</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ borrow.days_borrowed }}天</td>
+                    <td>
+                        {% if borrow.status == 'returned' %}
+                        <span class="badge bg-success">已归还 ({{ borrow.return_date|date:"m-d" }})</span>
+                        {% elif borrow.status == 'overdue' %}
+                        <span class="badge bg-danger">已逾期</span>
+                        {% else %}
+                        <span class="badge bg-primary">借阅中</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if borrow.status == 'borrowing' or borrow.status == 'overdue' %}
+                        <a href="{% url 'return_book' borrow.pk %}" class="btn btn-sm btn-success">
+                            <i class="bi bi-arrow-return-left me-1"></i>归还
+                        </a>
+                        {% else %}
+                        <a href="{% url 'book_detail' borrow.book.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-book me-1"></i>再借
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-x" style="font-size: 3rem;"></i>
+                        <p class="mt-2 mb-0">暂无借阅记录</p>
+                        <a href="{% url 'book_list' %}" class="btn btn-primary mt-3">去借阅图书</a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

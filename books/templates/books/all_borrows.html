@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}借阅记录管理 - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-list-check me-2 text-primary"></i>借阅记录管理</h2>
+
+<div class="mb-3">
+    <div class="btn-group">
+        <a href="{% url 'all_borrows' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">全部</a>
+        <a href="?status=borrowing" class="btn btn-sm {% if status_filter == 'borrowing' %}btn-primary{% else %}btn-outline-primary{% endif %}">借阅中</a>
+        <a href="?status=returned" class="btn btn-sm {% if status_filter == 'returned' %}btn-primary{% else %}btn-outline-primary{% endif %}">已归还</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>借阅人</th>
+                    <th>图书</th>
+                    <th>借阅日期</th>
+                    <th>应还日期</th>
+                    <th>归还日期</th>
+                    <th>状态</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for borrow in borrows %}
+                <tr class="{% if borrow.is_overdue %}table-danger{% endif %}">
+                    <td>{{ borrow.id }}</td>
+                    <td>
+                        <i class="bi bi-person-circle me-1"></i>{{ borrow.user.username }}
+                        {% if borrow.user.email %}<br><small class="text-muted">{{ borrow.user.email }}</small>{% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'book_detail' borrow.book.pk %}" class="text-decoration-none fw-bold">
+                            {{ borrow.book.title }}
+                        </a>
+                        <br><small class="text-muted">{{ borrow.book.author }}</small>
+                    </td>
+                    <td>{{ borrow.borrow_date|date:"Y-m-d" }}</td>
+                    <td>{{ borrow.due_date|date:"Y-m-d" }}</td>
+                    <td>{{ borrow.return_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>
+                        {% if borrow.status == 'returned' %}
+                        <span class="badge bg-success">已归还</span>
+                        {% elif borrow.is_overdue %}
+                        <span class="badge bg-danger">已逾期</span>
+                        {% else %}
+                        <span class="badge bg-primary">借阅中</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">暂无借阅记录</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

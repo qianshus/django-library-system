@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}个人中心 - 在线图书管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-4" style="width: 80px; height: 80px; font-size: 2.5rem;">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h3>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-person me-1"></i>{{ user.username }}
+                            {% if user.is_staff %}<span class="badge bg-danger ms-2">管理员</span>{% endif %}
+                        </p>
+                        <p class="text-muted mb-0"><i class="bi bi-envelope me-1"></i>{{ user.email|default:"未设置邮箱" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row g-3 text-center">
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-primary bg-opacity-10 rounded">
+                            <h3 class="fw-bold text-primary mb-0">{{ borrowing_count }}</h3>
+                            <small class="text-muted">当前借阅</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-success bg-opacity-10 rounded">
+                            <h3 class="fw-bold text-success mb-0">{{ total_borrowed }}</h3>
+                            <small class="text-muted">累计借阅</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-info bg-opacity-10 rounded">
+                            <h3 class="fw-bold text-info mb-0">{{ user.date_joined|date:"Y-m-d" }}</h3>
+                            <small class="text-muted">注册时间</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-link-45deg me-2"></i>快捷操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <a href="{% url 'book_list' %}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-bookshelf me-2"></i>浏览图书
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="{% url 'my_borrows' %}" class="btn btn-outline-success w-100 py-3">
+                            <i class="bi bi-journal-text me-2"></i>我的借阅
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+/* 在线图书管理系统自定义样式 */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+}
+
+body {
+    background-color: #f5f7fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* 导航栏 */
+.navbar {
+    padding: 0.75rem 0;
+}
+
+.navbar-brand {
+    font-size: 1.25rem;
+}
+
+/* 渐变横幅 */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.jumbotron {
+    position: relative;
+    overflow: hidden;
+}
+
+/* 统计卡片圆形图标 */
+.icon-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,.12) !important;
+}
+
+/* 图书卡片悬停效果 */
+.book-hover {
+    transition: all 0.3s ease;
+}
+
+.book-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,.1) !important;
+}
+
+.book-card {
+    transition: all 0.2s ease;
+}
+
+.book-card:hover {
+    border-color: var(--primary-color) !important;
+}
+
+/* 面包屑 */
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+
+/* 表格 */
+.table th {
+    font-weight: 600;
+    border-top: none;
+}
+
+/* 表单控件焦点 */
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* 按钮阴影 */
+.btn {
+    font-weight: 500;
+}
+
+.btn-primary {
+    box-shadow: 0 2px 4px rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.35);
+}
+
+/* 弹窗 */
+.modal-content {
+    border: none;
+    border-radius: 0.75rem;
+}
+
+.modal-header {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-footer {
+    border-top: 1px solid #f0f0f0;
+}
+
+/* 徽章 */
+.badge {
+    font-weight: 500;
+}
+
+/* 分页 */
+.page-link {
+    color: var(--primary-color);
+    border-radius: 0.375rem;
+    margin: 0 2px;
+    border: none;
+}
+
+.page-link:hover {
+    background-color: #e9ecef;
+    color: var(--primary-color);
+}
+
+.page-item.active .page-link {
+    background-color: var(--primary-color);
+}
+
+/* 列表组 */
+.list-group-item {
+    border-left: none;
+    border-right: none;
+}
+
+.list-group-item:first-child {
+    border-top: none;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+/* 页脚 */
+footer {
+    margin-top: auto;
+}
+
+/* 警告动画 */
+.alert {
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 卡片通用 */
+.card {
+    border-radius: 0.75rem;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .jumbotron {
+        padding: 2rem !important;
+    }
+    .jumbotron h1 {
+        font-size: 1.75rem;
+    }
+}
